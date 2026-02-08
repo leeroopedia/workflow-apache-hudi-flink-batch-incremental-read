@@ -1,0 +1,54 @@
+# =============================================================================
+# Apache Hudi Flink Streaming Read Configuration
+# =============================================================================
+# Use this configuration for continuous streaming reads of a Hudi table.
+
+# --- Hudi Table Settings ---
+hudi:
+  table:
+    path: "hdfs:///user/hudi/my_hudi_table"
+    type: "MERGE_ON_READ"
+    name: "hudi_trips"
+
+# --- Query Settings ---
+query:
+  type: "snapshot"
+  start_commit: "earliest"
+  end_commit: null
+  commits_limit: 0
+
+# --- Flink Execution Settings ---
+flink:
+  execution_mode: "STREAMING"
+  read_tasks: 4
+  checkpoint_interval_ms: 30000
+  streaming_check_interval_sec: 60
+
+# --- Performance Tuning ---
+performance:
+  data_skipping_enabled: false
+  metadata_enabled: true
+  max_pending_splits: 5000
+  splits_limit: 2147483647
+
+# --- MOR Table Settings ---
+merge:
+  type: "payload_combine"
+
+# --- Filtering ---
+filters:
+  skip_compaction: true
+  skip_clustering: true
+  skip_insert_overwrite: false
+
+# --- Schema ---
+schema:
+  utc_timezone: true
+  selected_columns: []
+  partition_columns: []
+
+# --- Output ---
+output:
+  format: "console"
+  path: null
+  max_display_rows: 20

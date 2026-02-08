@@ -1,0 +1,80 @@
+# =============================================================================
+# Apache Hudi Flink Batch Incremental Read - Default Configuration
+# =============================================================================
+# This configuration file defines the default parameters for reading Hudi tables
+# using Apache Flink in batch and incremental modes.
+
+# --- Hudi Table Settings ---
+hudi:
+  table:
+    # Path to the Hudi table on HDFS, S3, or local filesystem
+    path: "hdfs:///user/hudi/my_hudi_table"
+    # Table type: COPY_ON_WRITE or MERGE_ON_READ
+    type: "COPY_ON_WRITE"
+    # Table name (used for Flink SQL registration)
+    name: "hudi_trips"
+
+# --- Query Settings ---
+query:
+  # Query type: snapshot, incremental, or read_optimized
+  type: "incremental"
+  # Start commit instant for incremental reads (format: yyyyMMddHHmmss or "earliest")
+  start_commit: "earliest"
+  # End commit instant (optional, null means latest)
+  end_commit: null
+  # Maximum number of commits to read per batch (0 = unlimited)
+  commits_limit: 0
+
+# --- Flink Execution Settings ---
+flink:
+  # Execution mode: BATCH or STREAMING
+  execution_mode: "BATCH"
+  # Parallelism for read tasks (0 = use environment default)
+  read_tasks: 4
+  # Checkpoint interval in milliseconds (only for streaming mode)
+  checkpoint_interval_ms: 30000
+  # Streaming check interval in seconds (how often to poll for new commits)
+  streaming_check_interval_sec: 60
+
+# --- Performance Tuning ---
+performance:
+  # Enable data skipping using column statistics
+  data_skipping_enabled: false
+  # Enable metadata table for faster file listing
+  metadata_enabled: true
+  # Maximum pending splits before applying backpressure (streaming mode)
+  max_pending_splits: 5000
+  # Maximum splits per enumeration cycle
+  splits_limit: 2147483647
+
+# --- MOR Table Settings ---
+merge:
+  # Merge type for MOR tables: skip_merge, payload_combine, record_position_merge
+  type: "payload_combine"
+
+# --- Filtering ---
+filters:
+  # Skip compaction instants during incremental/streaming reads
+  skip_compaction: true
+  # Skip clustering instants during incremental/streaming reads
+  skip_clustering: true
+  # Skip insert overwrite instants
+  skip_insert_overwrite: false
+
+# --- Schema ---
+schema:
+  # Use UTC timezone for timestamp fields
+  utc_timezone: true
+  # Columns to select (empty list means all columns)
+  selected_columns: []
+  # Partition columns for partition pruning
+  partition_columns: []
+
+# --- Output ---
+output:
+  # Output format: console, csv, parquet, json
+  format: "console"
+  # Output path (for file-based outputs)
+  path: null
+  # Maximum rows to display in console output
+  max_display_rows: 20
